@@ -23,13 +23,18 @@ jobs:
         with:
           gradle-version: 8.7
 
-      - name: Achar a pasta do projeto
+      - name: Achar (ou descompactar) o projeto
         run: |
-          echo "Arquivos do repositório:"
-          find . -maxdepth 3 -not -path './.git/*' | sort
           F=$(find . -name settings.gradle.kts -not -path './.git/*' | head -n 1)
-          if [ -z "$F" ]; then
-            echo "::error::settings.gradle.kts não foi encontrado. Suba o CONTEÚDO do zip (descompactado) no repositório."
+          if [ -z "$F" ] && [ -f HitmixAuto.zip ]; then
+            echo "Projeto está dentro do HitmixAuto.zip, descompactando..."
+            mkdir -p _proj
+            unzip -q -o HitmixAuto.zip -d _proj
+            F=./_proj/settings.gradle.kts
+          fi
+          if [ ! -f "$F" ]; then
+            echo "::error::settings.gradle.kts não encontrado."
+            find . -maxdepth 3 -not -path './.git/*' | sort
             exit 1
           fi
           echo "PROJECT_DIR=$(dirname "$F")" >> "$GITHUB_ENV"
