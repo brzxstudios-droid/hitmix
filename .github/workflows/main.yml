@@ -23,10 +23,23 @@ jobs:
         with:
           gradle-version: 8.7
 
+      - name: Achar a pasta do projeto
+        run: |
+          echo "Arquivos do repositório:"
+          find . -maxdepth 3 -not -path './.git/*' | sort
+          F=$(find . -name settings.gradle.kts -not -path './.git/*' | head -n 1)
+          if [ -z "$F" ]; then
+            echo "::error::settings.gradle.kts não foi encontrado. Suba o CONTEÚDO do zip (descompactado) no repositório."
+            exit 1
+          fi
+          echo "PROJECT_DIR=$(dirname "$F")" >> "$GITHUB_ENV"
+
       - name: Build debug APK
+        working-directory: ${{ env.PROJECT_DIR }}
         run: gradle assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: HitmixAuto-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
+          
